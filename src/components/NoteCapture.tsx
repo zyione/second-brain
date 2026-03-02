@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { VoiceCapture } from '@/components/VoiceCapture'
+import { toast } from 'sonner'
 
 export function NoteCapture() {
   const [content, setContent] = useState('')
@@ -20,7 +21,7 @@ export function NoteCapture() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ raw_content: content.trim(), source_type: 'text' }),
+        body: JSON.stringify({ raw_content: content.trim() }),
       })
 
       if (!res.ok) {
@@ -28,10 +29,11 @@ export function NoteCapture() {
       }
 
       setContent('')
+      toast.success('Note captured!')
       router.refresh() // Refresh the page to show the new note
     } catch (error) {
       console.error('Error saving note:', error)
-      alert('Failed to save note. Please try again.')
+      toast.error('Failed to capture note')
     } finally {
       setIsSubmitting(false)
       // Re-focus the textarea for the next thought

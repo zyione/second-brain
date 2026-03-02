@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition'
+import { toast } from 'sonner'
 
 export function VoiceCapture() {
   const { isListening, transcript, isSupported, toggleListening, resetTranscript, setTranscript } = useSpeechRecognition()
@@ -37,10 +38,13 @@ export function VoiceCapture() {
       if (!res.ok) throw new Error('Failed to save note')
 
       resetTranscript()
+      toast.success('Voice dictation captured!')
       router.refresh()
     } catch (error) {
       console.error('Error saving voice note:', error)
-      alert('Failed to save voice note.')
+      toast.error('Failed to capture voice dictation', {
+        description: 'Check your database connection or try again.'
+      })
     } finally {
       setIsSubmitting(false)
     }
