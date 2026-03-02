@@ -1,10 +1,13 @@
 'use client'
 
-import { useNotes } from '@/hooks/useNotes'
+import { useState } from 'react'
+import { useNotes, Note } from '@/hooks/useNotes'
 import { NoteCard } from '@/components/NoteCard'
+import { NoteDetailModal } from '@/components/NoteDetailModal'
 
 export function NotesList() {
   const { notes, isLoading, error } = useNotes()
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null)
 
   if (isLoading) {
     return (
@@ -37,10 +40,21 @@ export function NotesList() {
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6 w-full max-w-7xl mx-auto auto-rows-fr items-stretch">
-      {notes.map(note => (
-        <NoteCard key={note.id} note={note} />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6 w-full max-w-7xl mx-auto auto-rows-fr items-stretch">
+        {notes.map(note => (
+          <div key={note.id} onClick={() => setSelectedNote(note)}>
+            <NoteCard note={note} />
+          </div>
+        ))}
+      </div>
+
+      {selectedNote && (
+        <NoteDetailModal 
+          note={selectedNote} 
+          onClose={() => setSelectedNote(null)} 
+        />
+      )}
+    </>
   )
 }
